@@ -27,6 +27,20 @@ export const api = {
   customers: () => jsonp<ApiResult<any[]>>({ action: 'list', entity: 'customers' }),
   instruments: () => jsonp<ApiResult<any[]>>({ action: 'list', entity: 'instruments' }),
   serialNumbers: () => jsonp<ApiResult<any[]>>({ action: 'list', entity: 'serial_numbers' }),
+  listMaster: (entity: string) => jsonp<ApiResult<any[]>>({ action: 'list', entity }),
+  createMaster: (entity: string, data: Record<string, unknown>) => jsonp<ApiResult<any>>({ payload: JSON.stringify({ action: 'create', entity, data: { ...data, performedBy: 'Shared User' } }) }),
+  updateMaster: (entity: string, id: string, data: Record<string, unknown>) => jsonp<ApiResult<any>>({ payload: JSON.stringify({ action: 'update', entity, id, data: { ...data, performedBy: 'Shared User' } }) }),
+  deleteMaster: (entity: string, id: string) => jsonp<ApiResult<null>>({ payload: JSON.stringify({ action: 'delete', entity, id, performedBy: 'Shared User' }) }),
+  bulkCreateMaster: async (entity: string, records: Record<string, unknown>[]) => {
+    // Keep JSONP URLs short enough for browsers and Apps Script.
+    let total = 0;
+    for (let i = 0; i < records.length; i += 2) {
+      const result = await jsonp<ApiResult<any>>({ payload: JSON.stringify({ action: 'bulkCreate', entity, records: records.slice(i, i + 2), performedBy: 'Shared User' }) });
+      if (!result.ok) return result;
+      total += Number(result.total || 0);
+    }
+    return { ok: true, total } as ApiResult<any>;
+  },
   createComplaint: (data: Partial<Complaint>) => jsonp<ApiResult<Complaint>>({
     payload: JSON.stringify({ action: 'create', entity: 'complaints', data: { ...data, performedBy: 'Shared User' } }),
   }),

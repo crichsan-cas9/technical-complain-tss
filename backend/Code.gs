@@ -110,6 +110,7 @@ function route_(action, p) {
       case 'list': return listRecords_(p.entity, p);
       case 'get': return getRecord_(p.entity, p.id);
       case 'create': return createRecord_(p.entity, p.data || p.record || {});
+      case 'bulkCreate': return bulkCreateRecords_(p.entity, p.records || [], p.performedBy || 'Shared User');
       case 'update': return updateRecord_(p.entity, p.id, p.data || p.record || {});
       case 'delete': return deleteRecord_(p.entity, p.id, p.performedBy || 'Shared User');
       case 'dashboard': return dashboard_();
@@ -160,6 +161,31 @@ function createRecord_(entity, data) {
     sh.appendRow(headers.map(h => record[h] === undefined ? '' : record[h]));
     logActivity_(sh.getName(), record.id, 'CREATE', Object.keys(record).join(','), data.performedBy || 'Shared User');
     return { ok:true, data:record, message:'Record created' };
+  } finally { lock.releaseLock(); }
+}
+
+function bulkCreateRecords_(entity, records, performedBy) {
+  if (!Array.isArray(records) || !records.length) throw new Error('No import records supplied');
+  if (records.length > 500) throw new Error('Maximum 500 records per import batch');
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const sh = getEntitySheet_(entity); const headers = TCMS.SHEETS[sh.getName()];
+    const now = new Date().toISOString(); const prepared = [];
+    records.forEach((source, index) => {
+      const record = Object.assign({}, source); record.id = record.id || Utilities.getUuid();
+      if (headers.includes('createdAt')) record.createdAt = now;
+      if (headers.includes('updatedAt')) record.updatedAt = now;
+      if (headers.includes('isDeleted')) record.isDeleted = false;
+      if (sh.getName() === 'Complaints') {
+        record.complaintNo = record.complaintNo || nextComplaintNo_(sh, record.date || now);
+        if (record.categoryCode && !record.categoryName) record.categoryName = categoryName_(record.categoryCode);
+      }
+      prepared.push(headers.map(h => record[h] === undefined ? '' : record[h]));
+    });
+    const start = sh.getLastRow() + 1;
+    sh.getRange(start, 1, prepared.length, headers.length).setValues(prepared);
+    logActivity_(sh.getName(), 'BULK', 'IMPORT', prepared.length + ' records', performedBy);
+    return { ok:true, total:prepared.length, message:'Import completed' };
   } finally { lock.releaseLock(); }
 }
 
