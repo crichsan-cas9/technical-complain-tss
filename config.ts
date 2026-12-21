@@ -2,7 +2,7 @@
 export const APP_CONFIG = {
   appName: 'Technical Complaint Management System',
   appShortName: 'TCMS',
-  apiBaseUrl: 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE',
+  apiBaseUrl: 'https://script.google.com/macros/s/AKfycbxRsUd3DaVvumGYnKxwLnf2bcj9WKcXB6-93tfrkHbAj2AwqGaOqtLMh7szEsDiUQk1/exec',
   requestTimeoutMs: 20000,
 };
 
