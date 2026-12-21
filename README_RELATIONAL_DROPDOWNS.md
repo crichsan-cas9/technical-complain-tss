@@ -29,3 +29,13 @@ Use the dropdown in the manual form to avoid copying the wrong IDs. For bulk imp
 ## Backend / deployment
 No new sheet columns or Apps Script endpoint are required. Existing `Serial_Numbers` columns already include `instrumentId`, `serialNumber`, and `siteId`. Existing complaint columns retain `vld2` only for historical compatibility; the updated frontend no longer displays or sends it for new records.
 Keep the current `src/config.ts` Apps Script URL. Build with `npm install` then `npm run build` before pushing to GitHub/Vercel.
+
+## Demo mode (dummy data)
+
+To preview the Customer Site → Instrument / Product → Serial Number flow without connecting Google Sheets, open the app with `?demo=1` appended to its URL, for example:
+
+`http://localhost:5173/?demo=1`
+
+Demo mode loads sample sites RS A, RS B, and RS C with sample instruments and serial numbers. It is read-only: saving a complaint is intentionally disabled so dummy records cannot be mistaken for production data. Remove `?demo=1` to use the configured Apps Script API.
+
+The complaint form always uses a Customer Institution dropdown. Instrument choices are derived from active Serial Number Master rows matching the selected `siteId`; SN choices then match both `siteId` and `instrumentId`. Changing the site clears the instrument and SN; changing the instrument clears the SN.
