@@ -1,7 +1,7 @@
 export type Complaint = {
   id: string; complaintNo: string; date: string; customerId?: string;
   customerInstitution: string; customerName: string; brand: string; productType: string;
-  instrumentId?: string; serialNumberId?: string; serialNumber: string; vld2: string;
+  instrumentId?: string; serialNumberId?: string; serialNumber: string;
   categoryCode: string; categoryName: string; complaintDetail: string; actionTaken: string;
   receivedBy: string; handoverTo: string; finalResolution: string; fsrDate: string;
   status: string; createdAt?: string; updatedAt?: string;
